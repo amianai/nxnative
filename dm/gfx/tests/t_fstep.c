@@ -92,6 +92,11 @@ int main(void) {
     {   // 120 fps (no payback: the game steps by its target, so a late frame is slow motion): three late frames step down to 60 whatever the average
         sim m = {0}; m.s.per_vsync = 2; m.s.no_payback = 1; run(&m, 120, 0.7, 1, 2, 0); run(&m, 3, 1.25, 1, 2, 0);
         check(m.s.k == 2, "120 fps, no payback: three frames late by 2 ms step down to 60");
+        sim h = {0}; h.s.per_vsync = 2; h.s.no_payback = 1; run(&h, 120, 0.7, 1, 2, 0);   // Cuphead at 100 Hz: a 52 ms stall, then catch-up frames of up to 18 ms
+        run(&h, 1, 5.2, 1, 2, 0); run(&h, 3, 1.8, 1, 2, 0); run(&h, 60, 0.35, 1, 2, 0);
+        check(h.s.k == 1 && h.s.ups == 0, "120 fps, no payback: a stall and its catch-up frames keep the hold");
+        run(&h, 1, 5.2, 1, 2, 0); run(&h, 8, 1.25, 1, 2, 0);
+        check(h.s.k == 2, "120 fps, no payback: late frames that go on past the stall still step down");
     }
     {   sim m = {0}; run(&m, 120, 0.5, 1, 3, 0); run(&m, 300, 1.12, 1, 3, 0);   // 18.7 ms frames: 53 fps
         check(m.s.k == 2 && m.s.ups == 1, "steady 18.7 ms frames (53 fps): 30 fps, not 53 with a payback every 8 frames");
